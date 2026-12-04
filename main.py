@@ -16,13 +16,24 @@ ENTRY_TEXT = (
 )
 
 
+def count_sentences(text: str) -> int:
+    # A sentence ends at a terminal period followed by a space or the
+    # end of the string; decimal points inside numbers (e.g. $0.003)
+    # and the colon after a lead-in like "Open to work:" are not ends.
+    import re
+
+    return len(re.findall(r"[.!?](?:\s|$)", text.strip()))
+
+
 def main() -> None:
     # Enforce the sealed scorer's gate locally: UTF-8, 1-300 chars,
-    # not only whitespace, exactly one sentence.
+    # not only whitespace, exactly one sentence, and short enough to
+    # read as a LinkedIn headline (220 chars).
     text = ENTRY_TEXT.strip()
     assert 1 <= len(ENTRY_TEXT) <= 300, "entry must be 1-300 chars"
+    assert len(ENTRY_TEXT) <= 220, "entry must fit a LinkedIn headline"
     assert text, "entry must not be only whitespace"
-    assert ENTRY_TEXT.count(".") == 1, "entry must be exactly one sentence"
+    assert count_sentences(ENTRY_TEXT) == 1, "entry must be exactly one sentence"
     output_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
